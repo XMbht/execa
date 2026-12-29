@@ -78,3 +78,16 @@ test('No warning with maxListeners default and ["pipe", "inherit"], multiple inp
 test('No warning with maxListeners 100 and ["pipe", "inherit"], multiple inputs', () => testMaxListeners(true, 100));
 test('No warning with maxListeners Infinity and ["pipe", "inherit"], multiple inputs', () => testMaxListeners(true, Infinity));
 test('No warning with maxListeners 0 and ["pipe", "inherit"], multiple inputs', () => testMaxListeners(true, 0));
+
+test('Does not throw on exit when maxListeners is set to 0 while running', async () => {
+	const previousMaxListeners = process.stdout.getMaxListeners();
+	try {
+		const subprocess = execa('empty.js', {stdout: ['pipe', 'inherit']});
+		process.stdout.setMaxListeners(0);
+		const result = await subprocess;
+		assert.equal(result.exitCode, 0);
+		assert.equal(process.stdout.getMaxListeners(), 0);
+	} finally {
+		process.stdout.setMaxListeners(previousMaxListeners);
+	}
+});
